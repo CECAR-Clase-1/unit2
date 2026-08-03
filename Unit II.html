@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedagogy and Language Teaching - A4 Interactive Book</title>
+    <!-- Importación de Google Font: Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-app: #1e293b;
+            --page-bg: #fcfaf7;
+            --text-main: #2d3748;
+            --title-green: #0ed179;
+            --border: #d2c9bd;
+            --page-width: 620px;
+            --page-height: 877px;
+            --transition-speed: 0.85s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Quicksand', sans-serif !important;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: stretch;
+            height: 100vh;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Barra superior de título y controles rápidas */
+        .top-bar {
+            width: 100%;
+            padding: 12px 25px;
+            background: rgba(15, 23, 42, 0.8);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #334155;
+            z-index: 100;
+            order: 1;
+        }
+
+        .top-bar .title-badge {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #e2e8f0;
+        }
+
+        .top-bar .format-badge {
+            background: var(--title-green);
+            color: #0f172a;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Escenario y Contenedor con Auto-Escalado Responsive */
+        .book-stage {
+            width: 100%;
+            flex: 1 1 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+            perspective: 2500px;
+            order: 2;
+            min-height: 0;
+        }
+
+        .book-wrapper {
+            width: calc(var(--page-width) * 2);
+            height: var(--page-height);
+            position: relative;
+            transform-origin: center center;
+            transition: transform 0.2s ease-out;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        /* Estructura de Páginas A4 */
+        .paper {
+            position: absolute;
+            width: var(--page-width);
+            height: var(--page-height);
+            top: 0;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform var(--transition-speed) cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+        }
+
+        .paper.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Caras (Frente y Reverso de cada Hoja A4) con Fondo Personalizado */
+        .front,
+        .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-color: var(--page-bg);
+            padding: 40px 45px;
+            overflow: hidden;
+            backface-visibility: hidden;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .front {
+            border-radius: 0 6px 6px 0;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.15) 0%, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0) 100%), url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/fondo.webp');
+            background-size: cover;
+            background-position: center;
+            box-shadow: inset 15px 0 25px -10px rgba(0, 0, 0, 0.15);
+        }
+
+        .front.cover {
+            background: url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/pdfdiseno.webp') no-repeat center center;
+            background-size: cover;
+        }
+
+        .front.cover-back,
+        .back.cover-back {
+            background: url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/contraportada-presencial.webp') no-repeat center center;
+            background-size: cover;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            border-radius: 6px 0 0 6px;
+            background: linear-gradient(to left, rgba(0, 0, 0, 0.15) 0%, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, 0) 100%), url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/fondo.webp');
+            background-size: cover;
+            background-position: center;
+            box-shadow: inset -15px 0 25px -10px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Tipografía y Títulos en Verde #0ed179 */
+        .page-header {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #64748b;
+            border-bottom: 1px solid #cbd5e0;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .page-content {
+            flex: 1 1 0%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--title-green) !important;
+            font-size: 2.1rem;
+            line-height: 1.25;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: var(--title-green) !important;
+            font-size: 1.35rem;
+            line-height: 1.3;
+            margin-top: 5px;
+            margin-bottom: 12px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--title-green);
+            font-weight: 700;
+        }
+
+        h3 {
+            color: var(--title-green) !important;
+            font-size: 1.05rem;
+            margin-top: 10px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            text-align: justify;
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        ul,
+        ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+
+        li {
+            margin-bottom: 5px;
+            padding-left: 2px;
+        }
+
+        /* Portada Especial Personalizada */
+        .cover {
+            background: url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/pdfdiseno.webp') no-repeat center center !important;
+            background-size: cover !important;
+            border: 1px solid var(--border);
+            position: relative;
+            padding: 0;
+        }
+
+        .cover-content {
+            position: absolute;
+            bottom: 50px;
+            left: 0;
+            width: 100%;
+            padding: 0 45px;
+            text-align: center;
+            line-height: 0.2;
+        }
+
+        .cover h1 {
+            color: var(--title-green) !important;
+            font-size: 2.1rem;
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .cover .unit-tag {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .cover .subtitle {
+            font-size: 1.1rem;
+            color: #f8fafc;
+            font-weight: 600;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            line-height: 1.4;
+        }
+
+        /* Tabla de Contenidos Editorial */
+        .toc-title {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .toc-list {
+            list-style: none;
+            margin-left: 0;
+            width: 100%;
+        }
+
+        .toc-item {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+        }
+
+        .toc-item .toc-text {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .toc-item .toc-dots {
+            flex-grow: 1;
+            border-bottom: 2px dotted #94a3b8;
+            margin: 0 10px;
+            position: relative;
+            top: -4px;
+        }
+
+        .toc-item .toc-page {
+            font-weight: 700;
+            color: var(--title-green);
+            min-width: 25px;
+            text-align: right;
+        }
+
+        /* Pie de página con numeración */
+        .page-footer {
+            font-size: 0.8rem;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #cbd5e0;
+            padding-top: 10px;
+            margin-top: auto;
+            font-weight: 600;
+        }
+
+        .page-footer .page-num {
+            font-weight: 700;
+            color: #0f172a;
+            background: var(--title-green);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* Barra de Navegación Inferior */
+        .bottom-bar {
+            width: 100%;
+            padding: 15px 30px;
+            background: rgba(15, 23, 42, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            z-index: 100;
+            border-top: 1px solid #334155;
+            order: 3;
+        }
+
+        .btn-nav {
+            background-color: var(--title-green);
+            color: #0f172a;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-nav:hover {
+            background-color: #0bc16f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-nav:disabled {
+            background-color: #475569;
+            color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+
+        .status-indicator {
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: #334155;
+            padding: 8px 18px;
+            border-radius: 20px;
+            min-width: 150px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        /* Data Tables */
+        .content-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+        }
+        
+        .content-table th {
+            border-bottom: 2px solid var(--title-green);
+            text-align: left;
+            padding: 6px;
+            color: var(--title-green);
+        }
+        
+        .content-table td {
+            border-bottom: 1px solid var(--border);
+            padding: 6px;
+            vertical-align: top;
+        }
+
+        /* Adaptabilidad para Móviles */
+        @media (max-width: 768px) {
+            :root {
+                --page-width: 100vw;
+                --page-height: calc(100dvh - 110px);
+                --mobile-top-height: 56px;
+                --mobile-nav-height: 54px;
+                --mobile-font-scale: 0.72;
+            }
+
+            @media (max-height: 599px) {
+                :root {
+                    --mobile-top-height: 48px;
+                    --mobile-nav-height: 48px;
+                    --mobile-font-scale: 0.58;
+                    --mobile-content-padding: 36px 18px 48px 18px;
+                    --mobile-cover-bottom: 40px;
+                }
+            }
+
+            @media (min-height: 600px) and (max-height: 699px) {
+                :root {
+                    --mobile-top-height: 52px;
+                    --mobile-nav-height: 50px;
+                    --mobile-font-scale: 0.64;
+                    --mobile-content-padding: 46px 22px 60px 22px;
+                    --mobile-cover-bottom: 52px;
+                }
+            }
+
+            @media (min-height: 700px) and (max-height: 799px) {
+                :root {
+                    --mobile-font-scale: 0.68;
+                    --mobile-content-padding: 54px 24px 70px 24px;
+                    --mobile-cover-bottom: 62px;
+                }
+            }
+
+            @media (min-height: 800px) {
+                :root {
+                    --mobile-font-scale: 0.76;
+                    --mobile-content-padding: 60px 26px 80px 26px;
+                    --mobile-cover-bottom: 70px;
+                }
+            }
+
+            html, body {
+                height: 100%;
+                min-height: 100dvh;
+                overflow: hidden;
+            }
+
+            body {
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: stretch;
+            }
+
+            .top-bar {
+                order: 1;
+                flex: 0 0 var(--mobile-top-height);
+                padding: 8px 15px;
+                font-size: clamp(0.7rem, 2vw, 0.85rem);
+                min-height: var(--mobile-top-height);
+            }
+
+            .bottom-bar {
+                order: 2;
+                flex: 0 0 var(--mobile-nav-height);
+                border-top: none;
+                border-bottom: 1px solid #334155;
+                padding: 8px 12px;
+                gap: 8px;
+                min-height: var(--mobile-nav-height);
+            }
+
+            .btn-nav {
+                padding: 7px 12px;
+                font-size: clamp(0.7rem, 3.5vw, 0.85rem);
+                border-radius: 18px;
+                flex: 1 1 auto;
+                white-space: nowrap;
+                min-width: 0;
+            }
+
+            .status-indicator {
+                font-size: clamp(0.65rem, 3vw, 0.8rem);
+                padding: 5px 8px;
+                min-width: auto;
+                flex: 0 0 auto;
+            }
+
+            .book-stage {
+                order: 3;
+                flex: 1 1 auto;
+                height: calc(100dvh - var(--mobile-top-height) - var(--mobile-nav-height));
+                min-height: 0;
+                padding: 0;
+                align-items: stretch;
+                overflow: hidden;
+            }
+
+            .book-wrapper {
+                width: var(--page-width);
+                height: 100%;
+                transform: none !important;
+                box-shadow: none;
+            }
+
+            .paper {
+                width: 100%;
+                height: 100%;
+                left: 0;
+                top: 0;
+                right: 0;
+                transform: none !important;
+                transition: none;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            .paper.active {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .paper.active .front,
+            .paper.active.flipped .front {
+                display: flex !important;
+            }
+
+            .paper.active .back {
+                display: none !important;
+                transform: none !important;
+            }
+
+            .paper.active.flipped .front {
+                display: none !important;
+            }
+
+            .paper.active.flipped .back {
+                display: flex !important;
+                transform: none !important;
+            }
+
+            .back {
+                transform: none !important;
+            }
+
+            .front:not(.cover),
+            .back:not(.cover-back) {
+                border-radius: 0;
+                padding: var(--mobile-content-padding, 60px 26px 80px 26px);
+                background: url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/fondo-celular-final.webp') no-repeat center center !important;
+                background-size: cover !important;
+                box-shadow: none;
+                overflow: hidden;
+                cursor: default;
+                justify-content: space-between;
+            }
+
+            .front.cover,
+            .front.cover-back,
+            .back.cover-back {
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+                background-size: cover !important;
+            }
+
+            .front.cover {
+                background: url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/portada-celular.webp') no-repeat center center !important;
+                background-size: 100% 100% !important;
+            }
+
+            .front.cover-back,
+            .back.cover-back {
+                background: url('https://blog.flamenco.com.co/wp-content/uploads/2026/07/contraportada-celular.webp') no-repeat center center !important;
+                background-size: 100% 100% !important;
+            }
+
+            .cover-content {
+                bottom: var(--mobile-cover-bottom, 70px);
+                padding: 0 clamp(18px, 5vw, 45px);
+            }
+
+            .cover h1 {
+                font-size: calc(2rem * var(--mobile-font-scale, 0.72));
+            }
+
+            .cover .unit-tag {
+                font-size: calc(1rem * var(--mobile-font-scale, 0.72));
+                letter-spacing: 2px;
+            }
+
+            .cover .subtitle {
+                font-size: calc(1rem * var(--mobile-font-scale, 0.72));
+            }
+
+            .page-header {
+                font-size: calc(0.95rem * var(--mobile-font-scale, 0.72));
+                padding-bottom: 6px;
+                margin-bottom: 14px;
+                flex-shrink: 0;
+            }
+
+            .page-content {
+                flex: 1 1 auto;
+                min-height: 0;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-right: 4px;
+                margin-bottom: 0;
+                font-size: calc(1rem * var(--mobile-font-scale, 0.72));
+            }
+
+            .page-content h1 { font-size: calc(2.1rem * var(--mobile-font-scale, 0.72)); }
+            .page-content h2 { font-size: calc(1.45rem * var(--mobile-font-scale, 0.72)); }
+            .page-content h3 { font-size: calc(1.15rem * var(--mobile-font-scale, 0.72)); }
+            .page-content p,
+            .page-content li,
+            .page-content ul,
+            .page-content ol {
+                font-size: calc(0.95rem * var(--mobile-font-scale, 0.72));
+            }
+
+            .page-footer {
+                font-size: calc(0.8rem * var(--mobile-font-scale, 0.72));
+                padding-top: 8px;
+                margin-top: 12px;
+                flex-shrink: 0;
+            }
+
+            h1 {
+                font-size: calc(2.1rem * var(--mobile-font-scale, 0.72));
+                margin-bottom: 10px;
+            }
+
+            h2 {
+                font-size: calc(1.45rem * var(--mobile-font-scale, 0.72));
+                margin-top: 6px;
+                margin-bottom: 8px;
+                padding-bottom: 5px;
+            }
+
+            h3 {
+                font-size: calc(1.15rem * var(--mobile-font-scale, 0.72));
+                margin-top: 8px;
+                margin-bottom: 5px;
+            }
+
+            p {
+                font-size: calc(0.95rem * var(--mobile-font-scale, 0.72));
+                line-height: 1.35;
+                margin-bottom: 7px;
+            }
+
+            ul, ol {
+                margin-left: 18px;
+                margin-bottom: 8px;
+                font-size: calc(0.95rem * var(--mobile-font-scale, 0.72));
+                line-height: 1.35;
+            }
+
+            li {
+                margin-bottom: 4px;
+                padding-left: 2px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="top-bar">
+        <span class="title-badge">📘 Módulo Interactivo Moodle - Unidad II</span>
+        <span class="format-badge">E-book &bull; Formato A4</span>
+    </div>
+
+    <!-- Barra de Navegación -->
+    <div class="bottom-bar">
+        <button class="btn-nav" id="prevBtn">&larr; Página Anterior</button>
+        <div class="status-indicator" id="pageInfo">Hoja 1 de 10 (Págs. 1-2)</div>
+        <button class="btn-nav" id="nextBtn">Siguiente Página &rarr;</button>
+    </div>
+
+    <div class="book-stage">
+        <div class="book-wrapper" id="bookWrapper">
+            <div class="book" id="book">
+
+                <!-- HOJA 1: PORTADA Y TABLA DE CONTENIDOS -->
+                <div class="paper" id="p1">
+                    <div class="front cover">
+                        <div class="cover-content">
+                            <div class="unit-tag">UNIT II</div>
+                            <h1>PEDAGOGY AND LANGUAGE TEACHING</h1>
+                            <div class="subtitle">Initial Didactic Design</div>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Table of Contents</span>
+                            <span>Unit II</span>
+                        </div>
+                        <div class="page-content">
+                            <h2 class="toc-title">Content Overview</h2>
+                            <ul class="toc-list">
+                                <li class="toc-item"><span class="toc-text">What is an initial didactic design?</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+                                <li class="toc-item"><span class="toc-text">Basic elements in lesson planning</span><span class="toc-dots"></span><span class="toc-page">3</span></li>
+                                <li class="toc-item"><span class="toc-text">Lesson Plan Form</span><span class="toc-dots"></span><span class="toc-page">6</span></li>
+                                <li class="toc-item"><span class="toc-text">Activities for basic skills</span><span class="toc-dots"></span><span class="toc-page">7</span></li>
+                                <li class="toc-item"><span class="toc-text">Introductory materials</span><span class="toc-dots"></span><span class="toc-page">11</span></li>
+                                <li class="toc-item"><span class="toc-text">The old materials</span><span class="toc-dots"></span><span class="toc-page">11</span></li>
+                                <li class="toc-item"><span class="toc-text">Checklist to choose a textbook</span><span class="toc-dots"></span><span class="toc-page">13</span></li>
+                                <li class="toc-item"><span class="toc-text">The new and newest materials</span><span class="toc-dots"></span><span class="toc-page">15</span></li>
+                                <li class="toc-item"><span class="toc-text">References</span><span class="toc-dots"></span><span class="toc-page">17</span></li>
+                            </ul>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 2: INTRODUCCIÓN Y ELEMENTOS BÁSICOS -->
+                <div class="paper" id="p2">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Introduction</span>
+                            <span>Unit II</span>
+                        </div>
+                        <div class="page-content">
+                            <h2>What is an initial didactic design?</h2>
+                            <p>An initial didactic design is a foundational phase of teaching, focusing on creating structured learning experiences by aligning educational goals with student needs, thus generating a structured goal-oriented plan for teaching that ensures that learning objectives, instruction, and assessment are associated.</p>
+                            <p>It serves as a roadmap for daily instruction, enabling teachers to manage time effectively, keep students engaged, and measure learning outcomes. This phase involves: a) the basic elements for lesson planning; b) activities to develop the basic skills for language acquisition, and c) the selection of motivating materials to spark curiosity, activate prior knowledge, and set the stage for learning.</p>
+                            
+                            <h2>Basic elements of lesson planning</h2>
+                            <p>As stated by Milkova (2012), a lesson plan is the instructor’s road map of what students need to learn and how it will be done effectively during a class session. Before planning, you first need to identify the learning objectives. Then, you can design appropriate learning activities and develop strategies to obtain feedback. A successful lesson plan integrates:</p>
+                            <ul>
+                                <li>Objectives for student learning</li>
+                                <li>Teaching/learning activities</li>
+                                <li>Strategies to check student understanding</li>
+                            </ul>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 3</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Lesson Planning</span>
+                            <span>Key Principles</span>
+                        </div>
+                        <div class="page-content">
+                            <p>From the perspective of Alarcon et al. (2019), lesson planning is a type of organization which unifies and structures the teaching and learning process. It considers the student, the context, the means and available materials, in order to fulfill the learning objectives set for the lesson.</p>
+                            
+                            <p>As Harmer (2015) notes, “a plan is a 'proposal for action' that provides a framework for a lesson rather than a rigid script." While planning is crucial for structure, teachers must remain flexible. For Harmer, the following are the key components of a lesson plan:</p>
+                            
+                            <h3>Key Principles of Planning</h3>
+                            <ul>
+                                <li><strong>Sequencing and Flow:</strong> Creating a logical progression of activities, such as starting with more structured tasks and moving toward open, student-centered ones (e.g., Engage-Study-Activate).</li>
+                                <li><strong>Variety:</strong> Mixing different types of activities (e.g., quiet, noisy, fast, slow) to keep motivation high.</li>
+                                <li><strong>Balance:</strong> Ensuring the plan allows for an appropriate balance of student talk time (STT) versus teacher talk time (TTT).</li>
+                                <li><strong>Flexibility:</strong> Allowing the plan to be modified during the lesson based on student response.</li>
+                                <li><strong>Timing:</strong> Estimating how long each activity will take to ensure essential elements are covered.</li>
+                            </ul>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 4</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 3: OBJETIVOS SMART Y TABLA DE PLANEACIÓN -->
+                <div class="paper" id="p3">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Lesson Planning</span>
+                            <span>SMART Objectives</span>
+                        </div>
+                        <div class="page-content">
+                            <p>Pant (2022) notes that objectives have to be written to answer the question: <em>What do you want your students to understand and be able to do?</em> Using the <strong>SMART</strong> goal-setting criteria is especially helpful:</p>
+                            
+                            <ul>
+                                <li><strong>Specific:</strong> Do the objectives clearly state what students should learn?</li>
+                                <li><strong>Measurable:</strong> How can the learning be measured?</li>
+                                <li><strong>Attainable:</strong> Are the goals realistic and can they be met in the learning environment?</li>
+                                <li><strong>Relevant:</strong> Do the goals align with standards and support expectations?</li>
+                                <li><strong>Timely:</strong> Does your lesson have a specific, realistic timeframe?</li>
+                            </ul>
+                            
+                            <p>For Brown (2001:150), objectives are outlined in terms of what students will accomplish. Avoid vague statements like "students should learn about the passive voice". Include objectives for basic skills:</p>
+                            <ul>
+                                <li><strong>Listening:</strong> Identifying different classroom objects by listening to the teacher.</li>
+                                <li><strong>Speaking:</strong> Recognizing vocabulary and structures by asking/responding to questions.</li>
+                                <li><strong>Reading:</strong> Scanning for information regarding classroom objects in a text.</li>
+                                <li><strong>Writing:</strong> Producing well-structured sentences while looking at objects.</li>
+                            </ul>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 5</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Lesson Planning</span>
+                            <span>Lesson Plan Form</span>
+                        </div>
+                        <div class="page-content">
+                            <h2>Lesson Plan Form</h2>
+                            <p>In line with the authors mentioned, below you will find a sample form of what a lesson plan might look like.</p>
+                            
+                            <table class="content-table" style="font-size: 0.8rem;">
+                                <tr><th colspan="2">DESCRIPTION OF THE CLASS</th></tr>
+                                <tr>
+                                    <td><strong>Grade/Level:</strong> <br><strong>Course/Section:</strong> </td>
+                                    <td><strong>Time:</strong> <br><strong>School:</strong> </td>
+                                </tr>
+                                <tr><th colspan="2">AIMS AND OBJECTIVES</th></tr>
+                                <tr>
+                                    <td colspan="2"><strong>Goal:</strong> <br><strong>Learning objectives:</strong> <br><strong>Topic of the lesson:</strong> <br><strong>Language example:</strong> <br><strong>Skills focused:</strong> </td>
+                                </tr>
+                            </table>
+
+                            <table class="content-table" style="font-size: 0.8rem; margin-top: 5px;">
+                                <tr>
+                                    <th>Stages of the class</th>
+                                    <th>Activities/Strategies (Time)</th>
+                                    <th>Materials</th>
+                                </tr>
+                                <tr>
+                                    <td><strong>At the beginning:</strong><br>- Routine activities<br>- Warm-up/motivation<br>- Exploring background knowledge</td>
+                                    <td></td><td></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>In the middle:</strong><br>- Topic Presentation<br>- Practice<br>- Consolidation</td>
+                                    <td></td><td></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>At the end:</strong><br>- Extra class work or activities</td>
+                                    <td></td><td></td>
+                                </tr>
+                            </table>
+
+                            <table class="content-table" style="font-size: 0.8rem; margin-top: 5px;">
+                                <tr><th>ASSESSMENT</th></tr>
+                                <tr>
+                                    <td><strong>Student evaluation:</strong> (Formal/Informal) | (Formative/Summative) | (Individual/pair work)<br>
+                                    <strong>Teacher reflective practice:</strong> Anticipated Problems & Solutions<br>
+                                    <strong>Additional possibilities:</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 6</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 4: ACTIVIDADES PARA HABILIDADES BÁSICAS -->
+                <div class="paper" id="p4">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Basic Skills</span>
+                            <span>Interactive Activities</span>
+                        </div>
+                        <div class="page-content">
+                            <h2>Activities for basic skills</h2>
+                            <p>Effective TEFL activities for basic skills (listening, speaking, reading, writing) include interactive games, drills, and structured tasks that boost confidence and engagement. Key activities involve role-plays, picture description, Information Gaps, and Total Physical Response (TPR) to encourage authentic language use in beginners (Tabassum & Naveed, 2024).</p>
+                            
+                            <p>Richards & Rodgers (2021) highlight the importance of language instructors creating teaching methods that encourage the development of both receptive and productive vocabulary.</p>
+                            <ul>
+                                <li><strong>Receptive vocabulary:</strong> What learners recognize on seeing it in a reading text but face difficulty using while speaking or writing.</li>
+                                <li><strong>Productive vocabulary:</strong> When a student comprehends, pronounces, and makes correct use of the target vocabulary for both speaking and writing skills constructively.</li>
+                            </ul>
+                            
+                            <p>This approach is vital for ensuring that learners achieve a comprehensive and balanced language proficiency. Although there are a lot of activities that promote vocabulary acquisition, their use depends on pedagogical aspects such as age, specific needs, and stages of the class.</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 7</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Basic Skills</span>
+                            <span>Vocabulary Teaching</span>
+                        </div>
+                        <div class="page-content">
+                            <h3>Types of Vocabulary Activities</h3>
+                            <p><strong>Memorization and repetition:</strong> Considered traditional methods, Wesche & Paribakht (2019) underscore their significance in establishing a foundational vocabulary base. However, they fall short in sustaining long-term retention for active real-life communication (Richards & Rodgers, 2021).</p>
+                            
+                            <p><strong>Gamification in Vocabulary:</strong> Integrating game mechanics like points, badges, and leaderboards motivates learners and enhances engagement. Zainuddin et al. (2018) proved its effectiveness in increasing motivation and retention.</p>
+                            
+                            <p><strong>Mobile Applications:</strong> The widespread use of mobile devices has sparked a significant increase in interactive vocabulary apps. Lee (2017) highlights their accessibility and flexibility for customized learning.</p>
+                            
+                            <p><strong>Immersive Virtual & Augmented Reality:</strong> VR and AR offer immersive experiences in real-world contexts, enhancing retention and comprehension (Chen et al., 2022).</p>
+                            
+                            <p><strong>Personalized & Social Engagement:</strong> Intelligent systems adjust difficulty based on performance. Multiplayer games and online communities encourage collaboration and competition, enhancing acquisition (Tabassum & Naveed, 2024).</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 8</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 5: ACTIVIDADES CONTINUACIÓN -->
+                <div class="paper" id="p5">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Basic Skills</span>
+                            <span>Task-Based Activities</span>
+                        </div>
+                        <div class="page-content">
+                            <p><strong>Assessment and Progress Tracking:</strong> Interactive games include features to measure knowledge and track progress, providing insights for improvement (Akcayir et al., 2021).</p>
+                            
+                            <p><strong>Technology for Communicative Instruction:</strong> Digital games exhibit a positive effect on communication and readiness to interact in a foreign language through enhanced mobile vocabulary learning (Tabassum & Naveed, 2024).</p>
+                            
+                            <p><strong>Multimedia and Visuals:</strong> Bae (2019) highlights that comprehension and vocabulary retention significantly develop through the use of multimedia in instruction programs.</p>
+
+                            <p><strong>Task-Based Interactive Activities:</strong> Wang et al. (2020) focus on combined vocabulary exercises and project-based learning. Communicative tasks like vocabulary-focused discussions impact vocabulary enhancement.</p>
+                            
+                            <p><strong>Information Gap Activities:</strong> Involve pairs/groups where one participant has specific information others lack. Encourages interaction, questioning, and sharing to bridge gaps.</p>
+                            
+                            <p><strong>Role-Play and Simulation:</strong> Immerse learners in real-life scenarios, requiring them to assume roles and engage in authentic conversations, enhancing fluency and pragmatic competence.</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 9</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Basic Skills</span>
+                            <span>Collaborative Projects</span>
+                        </div>
+                        <div class="page-content">
+                            <p><strong>Problem-Solving Tasks:</strong> Present challenges demanding critical thinking and collaboration. Ubah & Ogbonnaya (2021) demonstrate their effectiveness in improving cognitive abilities and language skills.</p>
+                            
+                            <p><strong>Project-Based Learning:</strong> Engages learners in long-term projects, promoting research and presenting findings on real-world issues. Lee (2017) found that it fosters language proficiency and motivation.</p>
+                            
+                            <p><strong>Debate and Discussion:</strong> Encourage learners to express and defend their opinions on various topics, enhancing argumentation skills and critical thinking.</p>
+                            
+                            <p><strong>Collaborative Writing:</strong> Tasks involve learners in jointly creating written documents like stories or reports, promoting peer editing and language production (Tabassum & Naveed, 2024).</p>
+                            
+                            <p><strong>Storytelling and Storyboards:</strong> Inspire learners to craft narratives, combining language skills with creativity and improving narrative competence.</p>
+                            
+                            <p><em>In summary:</em> Traditional methods are foundational but often fall short long-term. Gamification and digital tools present exciting opportunities to immerse learners in interactive, contextual, and enjoyable vocabulary acquisition.</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 6: MATERIALES INTRODUCTORIOS -->
+                <div class="paper" id="p6">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Resources</span>
+                            <span>Introductory Materials</span>
+                        </div>
+                        <div class="page-content">
+                            <h2>Introductory materials</h2>
+                            <p>A flexible and critical use of materials and resources is advocated. Teachers are encouraged to choose among the wide range of today’s possible aids to promote diversity. The larger the number of different materials, the larger the possibilities all learners will find materials suitable to their cognitive styles.</p>
+                            
+                            <p>Trujillo et al. (n.d) classify materials into the old, the new, and the newest. The challenge is to use them wisely, purposefully, critically, and creatively.</p>
+                            
+                            <h3>The old materials</h3>
+                            <p>The blackboard, visual aids, textbooks, and hand-made materials are still present in every language classroom.</p>
+                            
+                            <p><strong>The blackboard:</strong> Traditionally related to the "teacher-centered" approach. However, it can be adapted for learner-centered tasks like Anagrams, Crosswords, Doodles, Hangman, Picture it, Sentence Games, and Word Change.</p>
+                            
+                            <p><strong>Visual aids (realia, flashcards, posters):</strong> Realia are items belonging to the community of language users brought to class (tickets, sweets). Brown (2001) claims they effectively connect language to reality.</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 11</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Resources</span>
+                            <span>The Textbook</span>
+                        </div>
+                        <div class="page-content">
+                            <p><strong>Flashcards:</strong> Can be prepared by the teacher/learners or acquired. They are excellent for lexical, functional, or grammatical items and can be created collaboratively by cutting pictures from magazines or the Internet.</p>
+                            
+                            <p><strong>Wall charts and posters:</strong> Offer complex visual stimuli. Wall charts comprise sequences of events suitable for narratives or science presentations. Posters lack sequential structure but are excellent visual references for maps, numbers, and letters.</p>
+                            
+                            <h3>The textbook</h3>
+                            <p>A textbook doesn't only provide a topic; it caters for important details difficult to implement otherwise: variety of texts, rich visual design, assessment procedures, and clearly stated objectives. Therefore, it is extremely important to choose the most appropriate textbook and use it wisely.</p>
+                            
+                            <p>In order to achieve both objectives, a checklist to evaluate and choose a textbook is highly recommended to ensure it fits the students' profile and curricular needs.</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 12</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 7: CHECKLIST DEL LIBRO DE TEXTO -->
+                <div class="paper" id="p7">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Evaluation</span>
+                            <span>Textbook Checklist</span>
+                        </div>
+                        <div class="page-content">
+                            <h3>Checklist to choose a textbook</h3>
+                            <table class="content-table" style="font-size: 0.8rem;">
+                                <tr>
+                                    <th>Criteria</th>
+                                    <th>Questions to Consider</th>
+                                </tr>
+                                <tr>
+                                    <td><strong>1. Description of material</strong></td>
+                                    <td>- Is the book: Attractive? Usable? Durable?<br>- Does it fit your students' profile? (Age, native culture, educational background, motivation)<br>- Is it a book in a series? Are other levels appropriate?<br>- Is it value for money?<br>- Do the illustrations contribute to understanding?<br>- Does it have other components? (Activity book, Teacher's book, Audio/Video support, Tests)<br>- Does the material fit your syllabus?</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2. Curricular aspects</strong><br><em>a) Objectives</em></td>
+                                    <td>- Does it include general objectives?<br>- Does it include objectives suitable for the cycles and consistent with the official curriculum?<br>- Do they satisfy your needs?</td>
+                                </tr>
+                                <tr>
+                                    <td><em>b) Contents</em></td>
+                                    <td>- Does it comprise oral/written communication, sociocultural aspects, and language awareness?<br>- Is there a cyclical progression?<br>- Is the textbook related to other subjects (Maths, Science)?</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 13</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Evaluation</span>
+                            <span>Textbook Checklist Continued</span>
+                        </div>
+                        <div class="page-content">
+                            <table class="content-table" style="font-size: 0.8rem;">
+                                <tr>
+                                    <td><em>c) Methodology</em></td>
+                                    <td>- Is communicative competence developed?<br>- Are the different skills integrated?<br>- Does it follow a task-based approach? (Variety, purpose, diversity)<br>- Is cooperative learning encouraged?<br>- Are students exposed to comprehensible input?<br>- Are activity instructions clear both to teachers and learners?</td>
+                                </tr>
+                                <tr>
+                                    <td><em>d) Evaluation</em></td>
+                                    <td>- Does it include techniques for continuous, formative assessment?<br>- Are there tests for different types of contents?</td>
+                                </tr>
+                                <tr>
+                                    <td><em>e) Support material</em></td>
+                                    <td>- Are the recordings authentic or semi-authentic?<br>- Do recordings allow for interaction?<br>- Are there computer-based/web resources?</td>
+                                </tr>
+                                <tr>
+                                    <td><em>f) Teacher's guide</em></td>
+                                    <td>- Does it clearly show the rationale underlying the material?<br>- Does it indicate the role of the teacher at different stages?<br>- Does it allow for flexible use of the textbook?</td>
+                                </tr>
+                            </table>
+                            <p style="font-size: 0.75rem; text-align: right; color: #64748b;"><em>Adapted from Trujillo et al. (n.d)</em></p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 14</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 8: NUEVOS MATERIALES Y TECNOLOGÍAS -->
+                <div class="paper" id="p8">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Resources</span>
+                            <span>The New and Newest</span>
+                        </div>
+                        <div class="page-content">
+                            <h3>Hand-made materials</h3>
+                            <p>Making new materials is proof of professional quality and creativity. However, a balance should be found between creation and reproduction, since almost everything a teacher may think of has already been designed.</p>
+                            
+                            <h3>The new materials</h3>
+                            <p>Trujillo et al. (n.d) denote them as Audiovisual Technologies (AVT), dealing with electrical appliances commonly used in the classroom (overhead projector, audio/video players). While replaced by newer models, understanding their evolution is important.</p>
+                            
+                            <h3>The newest</h3>
+                            <p>New technologies free teachers from being mere dispensers of knowledge, moving them towards facilitators/tutors, putting learners at the center. They provide immediate feedback, improving skills quickly and building confidence (TEFL Institution, 2026).</p>
+                            
+                            <p><strong>Digital language learning platforms:</strong> Platforms like Duolingo, Babbel, Rosetta Stone, FluentU, Memrise, and Quizlet offer interactive, bite-sized lessons, comprehensive grammar exercises, and immersive experiences focusing on real-world usage.</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 15</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>Resources</span>
+                            <span>Modern Tools & LMS</span>
+                        </div>
+                        <div class="page-content">
+                            <p><strong>Interactive whiteboards and smartboards:</strong> Create dynamic experiences by incorporating multimedia. Teachers can display videos, highlight essential grammar points with digital pens, and facilitate collaborative learning through group projects directly on the screen.</p>
+                            
+                            <p><strong>E-Learning and LMS:</strong> Learning Management Systems manage courses, deliver content, and track progress. Teachers can upload videos, interactive activities, identify areas needing support, and provide personalized feedback, streamlining their workload.</p>
+                            
+                            <p><strong>Language Learning Apps/Software:</strong> Apps like Pronunciation Coach and Speechling guide intonation, while Grammarly, Rosetta Stone, and Babbel offer syntax quizzes. These tools improve skills in a fun and engaging way.</p>
+                            
+                            <p><em>In sum:</em> Diverse materials adapt to learners' needs and cognitive styles, increasing motivation, creativity, and classroom engagement. For teachers, they facilitate explaining complex contents and save valuable teaching time.</p>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 16</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 9: REFERENCIAS -->
+                <div class="paper" id="p9">
+                    <div class="front">
+                        <div class="page-header">
+                            <span>Academic Sources</span>
+                            <span>References</span>
+                        </div>
+                        <div class="page-content">
+                            <h2>References</h2>
+                            <ul style="list-style: none; margin-left: 0; font-size: 0.82rem; line-height: 1.45;">
+                                <li style="margin-bottom: 10px;"><strong>Akcayir, G. et al. (2021).</strong> Learning analytics dashboard use in online courses: Why and how instructors interpret discussion data. <em>Visualizations and Dashboards for Learning Analytics</em>, 371-397.</li>
+                                <li style="margin-bottom: 10px;"><strong>Alarcon, P. et al. (2019).</strong> Map, Foundations, Recipe, Burden: Teachers’ Conceptual Metaphors on Lesson Planning.</li>
+                                <li style="margin-bottom: 10px;"><strong>Bae, C. L., Therriault, D. J. & Redifer, J. L. (2019).</strong> Investigating the testing effect: Retrieval as a characteristic of effective study strategies. <em>Learning and Instruction</em>, 60, 206-214.</li>
+                                <li style="margin-bottom: 10px;"><strong>Chen, C. M., Li, M. C. & Lin, M. F. (2022).</strong> The effects of video-annotated learning... <em>Computer Assisted Language Learning</em>, 35(7), 1557-1593.</li>
+                                <li style="margin-bottom: 10px;"><strong>Harmer, J. (2015).</strong> The Practice of English Language Teaching (5th ed.). Pearson Education.</li>
+                                <li style="margin-bottom: 10px;"><strong>Lee, D. (2017).</strong> Competing discourses: Perspective and ideology in language. Routledge.</li>
+                                <li style="margin-bottom: 10px;"><strong>Milkova, S. (2012).</strong> Strategies for Effective Lesson Planning.</li>
+                                <li style="margin-bottom: 10px;"><strong>Navarro, D. & Piñeiro, M. (2012).</strong> Didactic Strategies for Teaching English... <em>Revista Káñina</em>, XXXVI(2), 233-251.</li>
+                                <li style="margin-bottom: 10px;"><strong>Pant, M. (2022).</strong> Simple and Easy Lesson Plan Format for Teachers.</li>
+                            </ul>
+                        </div>
+                        <div class="page-footer">
+                            <span class="page-num">Page 17</span>
+                        </div>
+                    </div>
+                    <div class="back">
+                        <div class="page-header">
+                            <span>End of Content</span>
+                            <span>Unit II</span>
+                        </div>
+                        <div class="page-content">
+                            <ul style="list-style: none; margin-left: 0; font-size: 0.82rem; line-height: 1.45;">
+                                <li style="margin-bottom: 10px;"><strong>Richards, J. & Rodgers, T. (2021).</strong> Approaches and Methods in Language Teaching. Third Edition. Cambridge University Press.</li>
+                                <li style="margin-bottom: 10px;"><strong>Tabassum, A. & Naveed, A. (2024).</strong> Interactive strategies for Enriching English as a Foreign Language (EFL) Vocabulary... <em>Journal of Applied Linguistics and Language Research</em>, 11(1).</li>
+                                <li style="margin-bottom: 10px;"><strong>Trujillo, F., Torrecillas, J. & Salvadores, C. (n.d).</strong> Materials and Resources for ELT, Chapter 12.</li>
+                                <li style="margin-bottom: 10px;"><strong>Ubah, I. J.A. & Ogbonnaya, U. I. (2021).</strong> Primary school pre-service teachers' solutions to pattern problem-solving tasks... <em>South African Journal of Education</em>, 41(4), 1-10.</li>
+                                <li style="margin-bottom: 10px;"><strong>Wang, Z. et al. (2020).</strong> A Contribution-oriented self-directed mobile learning ecology approach... <em>Journal of Educational Technology & Society</em>, 23(1), 16-29.</li>
+                                <li style="margin-bottom: 10px;"><strong>Zainuddin, Z. (2018).</strong> Students’ learning performance and perceived motivation in gamified flipped-class instruction. <em>Computers & Education</em>, 126, 75-88.</li>
+                            </ul>
+
+                            <div style="margin-top: 30px; text-align: center;">
+                                <div style="font-size: 2rem; color: var(--border); margin-bottom: 15px;">✦</div>
+                                <h2>End of Unit II</h2>
+                                <p style="text-align: center; color: #64748b;">Pedagogy and Language Teaching<br>Initial Didactic Design</p>
+                            </div>
+                        </div>
+                        <div class="page-footer">
+                            <span style="color: var(--title-green); font-weight: 700;">End of Unit II</span>
+                            <span class="page-num">Page 18</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOJA 10: CONTRAPORTADA -->
+                <div class="paper" id="p10">
+                    <div class="front cover-back">
+                        <!-- Contratapa de cierre -->
+                    </div>
+                    <div class="back cover-back">
+                        <!-- Contratapa de cierre -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Lógica de Control de Páginas del Flipbook ---
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const pageInfo = document.getElementById("pageInfo");
+        const papers = Array.from(document.querySelectorAll(".paper"));
+
+        let currentLocation = 1;
+        const maxLocation = papers.length + 1;
+        let mobilePage = 1;
+        const totalMobilePages = (papers.length * 2) - 1;
+
+        function setZIndexes() {
+            papers.forEach((paper, index) => {
+                if (index + 1 < currentLocation) {
+                    paper.style.zIndex = index + 1;
+                } else {
+                    paper.style.zIndex = papers.length - index;
+                }
+            });
+        }
+
+        function updateMobileActive() {
+            if (window.innerWidth > 768) {
+                papers.forEach(p => p.classList.remove('active'));
+                return;
+            }
+            const paperIndex = Math.floor((mobilePage - 1) / 2);
+            papers.forEach((paper, index) => {
+                if (index === paperIndex) {
+                    paper.classList.add('active');
+                } else {
+                    paper.classList.remove('active');
+                }
+            });
+        }
+
+        function applyMobilePage() {
+            if (window.innerWidth > 768) return;
+
+            let paperIndex, showBack;
+            if (mobilePage === totalMobilePages) {
+                paperIndex = papers.length - 1;
+                showBack = false;
+            } else {
+                paperIndex = Math.floor((mobilePage - 1) / 2);
+                showBack = (mobilePage % 2) === 0;
+            }
+
+            papers.forEach((paper, index) => {
+                if (index < paperIndex) {
+                    paper.classList.add('flipped');
+                } else if (index === paperIndex) {
+                    if (showBack) {
+                        paper.classList.add('flipped');
+                    } else {
+                        paper.classList.remove('flipped');
+                    }
+                } else {
+                    paper.classList.remove('flipped');
+                }
+            });
+
+            currentLocation = paperIndex + 1 + (showBack ? 1 : 0);
+            updateMobileActive();
+            setZIndexes();
+        }
+
+        function updatePageInfo() {
+            if (window.innerWidth <= 768) {
+                const mobileTotalPages = (papers.length * 2) - 1;
+                if (mobilePage === 1) {
+                    pageInfo.innerText = `Portada (Pág. 1 de ${mobileTotalPages})`;
+                } else if (mobilePage === totalMobilePages) {
+                    pageInfo.innerText = `Contraportada (Pág. ${mobileTotalPages})`;
+                } else {
+                    pageInfo.innerText = `Página ${mobilePage} de ${mobileTotalPages}`;
+                }
+                prevBtn.disabled = mobilePage === 1;
+                nextBtn.disabled = mobilePage === totalMobilePages;
+                return;
+            }
+
+            const desktopTotalPages = (papers.length * 2) - 1;
+            const leftPage = (currentLocation - 1) * 2;
+            const rightPage = leftPage + 1;
+
+            if (currentLocation === 1) {
+                pageInfo.innerText = `Portada (Pág. 1 de ${desktopTotalPages})`;
+            } else if (currentLocation === maxLocation) {
+                pageInfo.innerText = `Contraportada (Pág. ${desktopTotalPages})`;
+            } else {
+                pageInfo.innerText = `Hoja ${currentLocation - 1} de ${papers.length} (Págs. ${leftPage}-${rightPage})`;
+            }
+
+            prevBtn.disabled = currentLocation === 1;
+            nextBtn.disabled = currentLocation === maxLocation;
+        }
+
+        function goNextPage() {
+            if (window.innerWidth <= 768) {
+                if (mobilePage < totalMobilePages) {
+                    mobilePage++;
+                    applyMobilePage();
+                    updatePageInfo();
+                }
+                return;
+            }
+
+            if (currentLocation < maxLocation) {
+                const currentPaper = papers[currentLocation - 1];
+                currentPaper.classList.add("flipped");
+                currentLocation++;
+                setZIndexes();
+                updatePageInfo();
+            }
+        }
+
+        function goPrevPage() {
+            if (window.innerWidth <= 768) {
+                if (mobilePage > 1) {
+                    mobilePage--;
+                    applyMobilePage();
+                    updatePageInfo();
+                }
+                return;
+            }
+
+            if (currentLocation > 1) {
+                currentLocation--;
+                const currentPaper = papers[currentLocation - 1];
+                currentPaper.classList.remove("flipped");
+                setZIndexes();
+                updatePageInfo();
+            }
+        }
+
+        nextBtn.addEventListener("click", goNextPage);
+        prevBtn.addEventListener("click", goPrevPage);
+
+        papers.forEach((paper, index) => {
+            paper.addEventListener("click", (e) => {
+                if (e.target.tagName === 'A') return;
+                if (window.innerWidth <= 768) return;
+                if (index + 1 === currentLocation) {
+                    goNextPage();
+                } else if (index + 1 === currentLocation - 1) {
+                    goPrevPage();
+                }
+            });
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") goNextPage();
+            if (e.key === "ArrowLeft") goPrevPage();
+        });
+
+        // --- 2. Algoritmo de Auto-Escalado Responsive para Moodle/iframes ---
+        function resizeBook() {
+            const stage = document.querySelector('.book-stage');
+            const wrapper = document.getElementById('bookWrapper');
+            if (!stage || !wrapper) return;
+
+            if (window.innerWidth <= 768) {
+                wrapper.style.transform = '';
+                return;
+            }
+
+            const stageWidth = stage.clientWidth;
+            const stageHeight = stage.clientHeight;
+
+            const rootStyles = getComputedStyle(document.documentElement);
+            const pageWidth = parseFloat(rootStyles.getPropertyValue('--page-width'));
+            const pageHeight = parseFloat(rootStyles.getPropertyValue('--page-height'));
+
+            const targetWidth = pageWidth * 2;
+            const targetHeight = pageHeight;
+
+            const padding = 20;
+            const scaleX = (stageWidth - padding) / targetWidth;
+            const scaleY = (stageHeight - padding) / targetHeight;
+            const scale = Math.min(scaleX, scaleY);
+
+            wrapper.style.transform = `scale(${Math.max(scale, 0.3)})`;
+        }
+
+        window.addEventListener('resize', () => {
+            resizeBook();
+            applyMobilePage();
+            updatePageInfo();
+        });
+        window.addEventListener('DOMContentLoaded', () => {
+            setZIndexes();
+            applyMobilePage();
+            updatePageInfo();
+            resizeBook();
+        });
+
+        setTimeout(resizeBook, 100);
+    </script>
+</body>
+
+</html>
